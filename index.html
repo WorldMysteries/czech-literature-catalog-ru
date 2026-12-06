@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Untold Archive — Каталог чешской литературы</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-paper: #F8F7F4;
+      --bg-surface: #FFFFFF;
+      --bg-muted: #EFECE6;
+      --text-ink: #141413;
+      --text-muted: #57534E;
+      --border-hairline: #E4E0D8;
+      --accent-lapis: #1B365D;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-paper);
+      color: var(--text-ink);
+      font-family: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .site-header {
+      border-bottom: 1px solid var(--border-hairline);
+      background: rgba(248, 247, 244, 0.94);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(8px);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 16px 0;
+    }
+
+    .brand {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--text-ink);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .header-stats {
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .hero {
+      padding: 56px 0 40px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .hero-kicker {
+      font-size: 0.75rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent-lapis);
+      font-weight: 600;
+      margin: 0 0 12px;
+    }
+
+    .hero-title {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: clamp(2.25rem, 4.5vw, 3.5rem);
+      font-weight: 600;
+      line-height: 1.08;
+      margin: 0 0 16px;
+      max-width: 18ch;
+    }
+
+    .hero-lead {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      max-width: 66ch;
+      margin: 0 0 28px;
+    }
+
+    .toc-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 20px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .toc-nav a {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text-ink);
+      text-decoration: none;
+      padding: 4px 0;
+      border-bottom: 1px solid transparent;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .toc-nav a:hover {
+      color: var(--accent-lapis);
+      border-bottom-color: var(--accent-lapis);
+    }
+
+    .catalog-section {
+      padding: 56px 0;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .section-header {
+      margin-bottom: 32px;
+      max-width: 72ch;
+    }
+
+    .section-kicker {
+      font-size: 0.75rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent-lapis);
+      font-weight: 600;
+      margin: 0 0 6px;
+    }
+
+    .section-title {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: clamp(1.75rem, 3vw, 2.35rem);
+      font-weight: 600;
+      margin: 0 0 10px;
+      line-height: 1.15;
+    }
+
+    .section-desc {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .authors-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 24px;
+      align-items: start;
+    }
+
+    .author-card,
+    .author-details {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 6px;
+      padding: 24px;
+    }
+
+    .author-details { padding: 0; }
+
+    .author-summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 20px 24px;
+      border-bottom: 1px solid transparent;
+    }
+
+    .author-details[open] .author-summary {
+      border-bottom-color: var(--border-hairline);
+    }
+
+    .author-summary::-webkit-details-marker { display: none; }
+
+    .author-heading strong {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 1.4rem;
+      font-weight: 600;
+      display: block;
+      line-height: 1.2;
+    }
+
+    .author-years, .tabular {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .author-body { padding: 18px 24px 24px; }
+
+    .author-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .author-name {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 1.45rem;
+      font-weight: 600;
+      margin: 0 0 4px;
+      line-height: 1.2;
+    }
+
+    .author-role {
+      margin: 0;
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+    }
+
+    .author-count {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .author-bio {
+      margin: 0 0 18px;
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+
+    .works-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .work-item {
+      padding: 12px 0;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .work-item:target {
+      background: rgba(27, 54, 93, 0.05);
+      padding-left: 10px;
+      padding-right: 10px;
+      margin-left: -10px;
+      margin-right: -10px;
+    }
+
+    .work-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 6px 12px;
+    }
+
+    .work-code {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .work-link {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: var(--accent-lapis);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(27, 54, 93, 0.28);
+      transition: border-color 0.15s ease;
+    }
+
+    .work-link:hover {
+      border-bottom-color: var(--accent-lapis);
+    }
+
+    .work-meta {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-left: auto;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .work-summary {
+      margin: 6px 0 0;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .site-footer {
+      padding: 36px 0 48px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .authors-grid { grid-template-columns: 1fr; }
+      .work-meta { margin-left: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="https://untoldarchive.com/ru/">Untold Archive</a>
+      <div class="header-stats">6 разделов · 20 писателей · 33 произведений</div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <p class="hero-kicker">Литературный архив · Сводный указатель</p>
+      <h1 class="hero-title">Каталог чешской литературы</h1>
+      <p class="hero-lead">
+        Систематизированное собрание на русском языке в трёх уровнях: этапы развития чешской литературы от средневековой хроники до прозы и драмы второй половины XX века, писатели и их главные произведения, включая пражскую немецкоязычную литературу.
+      </p>
+      <nav class="toc-nav" aria-label="Разделы каталога">
+        <a href="#cs-medieval">Раздел I: Средневековье и барокко</a>
+        <a href="#cs-revival">Раздел II: Национальное возрождение и романтизм</a>
+        <a href="#cs-realism">Раздел III: Реализм и поэзия на рубеже веков</a>
+        <a href="#cs-interwar">Раздел IV: Межвоенная проза и драма</a>
+        <a href="#cs-prague-german">Раздел V: Пражская немецкоязычная литература</a>
+        <a href="#cs-late20">Раздел VI: Литература второй половины XX века</a>
+      </nav>
+    </section>
+
+      <section class="catalog-section" id="cs-medieval">
+        <div class="section-header">
+          <p class="section-kicker">Раздел I · XIV–XVII века годы</p>
+          <h2 class="section-title">Средневековье и барокко</h2>
+          <p class="section-desc">Рифмованная хроника на старочешском языке и труды великого педагога и писателя Яна Амоса Коменского.</p>
+        </div>
+        <div class="authors-grid">
+            <article class="author-card" id="author-dalimil">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Неизвестный автор (т. н. Далимил)</h3>
+                  <p class="author-role">Создатель первой рифмованной хроники на чешском · <span class="tabular">XIV век</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Автор, которого по традиции называют Далимилом; его хроника — один из старейших памятников чешской литературы на родном языке.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-dalimil-kronika">
+                  <div class="work-row">
+                    <span class="work-code">ЧЕ-01.01</span>
+                    <a class="work-link" href="./works/dalimil-kronika.html">Далимилова хроника</a>
+                    <span class="work-meta">ок. 1310 · Рифмованная хроника</span>
+                  </div>
+                  <p class="work-summary">Стихотворная хроника чешской истории от легендарных времён до начала XIV века.</p>
+                </li>
+              </ul>
+            </article>
+
+            <article class="author-card" id="author-comenius">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Ян Амос Коменский</h3>
+                  <p class="author-role">Педагог, мыслитель и писатель · <span class="tabular">1592–1670</span></p>
+                </div>
+                <span class="author-count">2 произв.</span>
+              </header>
+              <p class="author-bio">Последний епископ Чешских братьев, вынужденный жить в изгнании; основоположник современной педагогики и автор аллегорической прозы на чешском.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-comenius-labyrint">
+                  <div class="work-row">
+                    <span class="work-code">ЧЕ-01.02</span>
+                    <a class="work-link" href="./works/comenius-labyrint.html">Лабиринт света и рай сердца</a>
+                    <span class="work-meta">1623 (изд. 1631) · Аллегорическая проза</span>
+                  </div>
+                  <p class="work-summary">Аллегорическое странствие пилигрима по «лабиринту» мира, завершающееся возвращением к Богу в собственном сердце.</p>
+                </li>
+                <li class="work-item" id="work-comenius-orbis-pictus">
+                  <div class="work-row">
+                    <span class="work-code">ЧЕ-01.03</span>
+                    <a class="work-link" href="./works/comenius-orbis-pictus.html">Orbis sensualium pictus («Мир чувственных вещей в картинах»)</a>
+                    <span class="work-meta">1658 · Иллюстрированный учебник</span>
+                  </div>
+                  <p class="work-summary">Первый иллюстрированный учебник для детей, в котором слова связаны с картинками.</p>
+                </li>
+              </ul>
+            </article>
+
+        </div>
+      </section>
+
+      <section class="catalog-section" id="cs-revival">
+        <div class="section-header">
+          <p class="section-kicker">Раздел II · 1836–1878 годы</p>
+          <h2 class="section-title">Национальное возрождение и романтизм</h2>
+          <p class="section-desc">Время, когда чешский язык вернулся в большую литературу: романтическая поэзия, фольклорные баллады, сатира, повесть и городская проза.</p>
+        </div>
+        <div class="authors-grid">
+            <article class="author-card" id="author-macha">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Карел Гинек Маха</h3>
+                  <p class="author-role">Поэт-романтик · <span class="tabular">1810–1836</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Один из величайших чешских поэтов, умерший в двадцать пять лет; его единственная законченная поэма стала символом чешского романтизма.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-macha-maj">
+                  <div class="work-row">
+                    <span class="work-code">ЧЕ-02.01</span>
+                    <a class="work-link" href="./works/macha-maj.html">Май</a>
+                    <span class="work-meta">1836 · Лиро-эпическая поэма</span>
+                  </div>
+                  <p class="work-summary">Поэма о любви, вине и казни юноши Вилема, соединяющая сюжет с размышлением о смерти и природе.</p>
+                </li>
+              </ul>
+            </article>
+
+            <article class="author-card" id="author-erben">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Карел Яромир Эрбен</h3>
+                  <p class="author-role">Поэт и собиратель фольклора · <span class="tabular">1811–1870</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Историк, архивист и поэт, соединивший научный интерес к народному творчеству с литературной формой баллады.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-erben-kytice">
+                  <div class="work-row">
+                    <span class="work-code">ЧЕ-02.02</span>
+                    <a class="work-link" href="./works/erben-kytice.html">Букет</a>
+                    <span class="work-meta">1853 · Сборник баллад</span>
+                  </div>
+                  <p class="work-summary">Сборник баллад на сюжеты народных преданий и славянской мифологии.</p>
+                </li>
+              </ul>
+            </article>
+
+            <article class="author-card" id="author-nemcova">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Божена Немцова</h3>
+                  <p class="author-role">Классик чешской прозы · <span class="tabular">1820–1862</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Писательница, в чьих произведениях сочетаются сельская жизнь, народные обычаи и этнографическая наблюдательность.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-nemcova-babicka">
+                  <div class="work-row">
+                    <span class="work-code">ЧЕ-02.03</span>
+                    <a class="work-link" href="./works/nemcova-babicka.html">Бабушка</a>
+                    <span class="work-meta">1855 · Повесть</span>
+                  </div>
+                  <p class="work-summary">Повесть о жизни семьи и деревенской общины в долине реки Углавы, увиденная глазами детей и их бабушки.</p>
+                </li>
+              </ul>
+            </article>
+
+            <article class="author-card" id="author-havlicek">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Карел Гавличек-Боровский</h3>
+                  <p class="author-role">Журналист и сатирик · <span class="tabular">1821–1856</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Основатель чешской политической публицистики и сатиры, высланный австрийскими властями в Бриксен.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-havlicek-tyrolske-elegie">
+                  <div class="work-row">
+                    <span class="work-code">ЧЕ-02.04</span>
+                    <a class="work-link" href="./works/havlicek-tyrolske-elegie.html">Тирольские элегии</a>
+                    <span class="work-meta">1861 (написано 1851–1852) · Стихотворная сатира</span>
+                  </div>
+                  <p class="work-summary">Поэма о принудительной ссылке автора, переосмысленной как рассказ о судьбе человека, преследуемого государством.</p>
+                </li>
+              </ul>
+            </article>
+
+            <article class="author-card" id="author-neruda">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Ян Неруда</h3>
+                  <p class="author-role">Поэт, прозаик и журналист · <span class="tabular">1834–1891</span></p>
+                </div>
+                <span class="author-count">2 произв.</span>
+              </header>
+              <p class="author-bio">Писатель пражской «Малой Страны», оставивший яркий портрет столичной жизни XIX века в рассказах, стихах и фельетонах.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-neruda-povidky-malostranske">
+                  <div class="work-row">
+                    <span class="work-code">ЧЕ-02.05</span>
+                    <a class="work-link" href="./works/neruda-povidky-malostranske.html">Малостранские повести</a>
+                    <span class="work-meta">1878 · Сборник рассказов</span>
+                  </div>
+                  <p class="work-summary">Сборник рассказов о жителях пражского района Малая Страна, полный юмора и точных бытовых наблюдений.</p>
+                </li>
+                <li class="work-item" id="work-neruda-pisne-kosmicke">
+                  <div class="work-row">
+                    <span class="work-code">ЧЕ-02.06</span>
+                    <a class="work-link" href="./works/neruda-pisne-kosmicke.html">Космические песни</a>
+                    <span class="work-meta">1878 · Сборник стихов</span>
+                  </div>
+                  <p class="work-summary">Стихи, в которых человек и вселенная соединены общими вопросами о смысле бытия.</p>
+                </li>
+              </ul>
+            </article>
+
+        </div>
+      </section>
+
+      <section class="catalog-section" id="cs-realism">
+        <div class="section-header">
+          <p class="section-kicker">Раздел III · 1888–1909 годы</p>
+          <h2 class="section-title">Реализм и поэзия на рубеже веков</h2>
+          <p class="section-desc">Историческая проза, фантастическая сатира и социальная лирика конца XIX — начала XX века.</p>
+        </div>
+        <div class="authors-grid">
+            <article class="author-card" id="author-cech">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Сватоплук Чех</h3>
+                  <p class="author-role">Поэт и прозаик · <span class="tabular">1846–1908</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Автор лирических и эпических поэм и сатирической прозы о чешском обывателе.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-cech-vylety-pana-broucka">
+                  <div class="work-row">
+                    <span class="work-code">ЧЕ-03.01</span>
+                    <a class="work-link" href="./works/cech-vylety-pana-broucka.html">Путешествия пана Броучка</a>
+                    <span class="work-meta">1888 · Сатирическая повесть</span>
+                  </div>
+                  <p class="work-summary">Сатира на пражского домовладельца Броучка, который попадает то на Луну, то в XV век.</p>
+                </li>
+              </ul>
+            </article>
+
+            <article class="author-card" id="author-jirasek">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Алоис Ирасек</h3>
+                  <p class="author-role">Автор исторических романов · <span class="tabular">1851–1930</span></p>
+                </div>
+                <span class="author-count">2 произв.</span>
+              </header>
+              <p class="author-bio">Учитель и писатель, превративший чешскую историю в материал для популярной прозы.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-jirasek-stare-povesti-ceske">
+                  <div class="work-row">
+                    <span class="work-code">ЧЕ-03.02</span>
+                    <a class="work-link" href="./works/jirasek-stare-povesti-ceske.html">Старинные чешские сказания</a>
+                    <span class="work-meta">1894 · Сборник преданий</span>
+                  </div>
+                  <p class="work-summary">Изложение легенд и преданий о начале чешской истории, от прародителя Чеха до Либуше и Пршемысла.</p>
+                </li>
+                <li class="work-item" id="work-jirasek-fl-vek">
+                  <div class="work-row">
+                    <span class="work-code">ЧЕ-03.03</span>
+                    <a class="work-link" href="./works/jirasek-fl-vek.html">F. L. Věk</a>
+                    <span class="work-meta">1888–1906 · Исторический роман-эпопея</span>
+                  </div>
+                  <p class="work-summary">Многотомная эпопея о жизни чешского общества в эпоху Национального возрождения.</p>
+                </li>
+              </ul>
+            </article>
+
+            <article class="author-card" id="author-bezruc">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Петр Безруч</h3>
+                  <p class="author-role">Поэт социального протеста · <span class="tabular">1867–1958</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Автор, скрывавший настоящее имя (Владимир Вашек); писал о бедности и национальном угнетении в чешской Силезии.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-bezruc-slezske-pisne">
+                  <div class="work-row">
+                    <span class="work-code">ЧЕ-03.04</span>
+                    <a class="work-link" href="./works/bezruc-slezske-pisne.html">Силезские песни</a>
+                    <span class="work-meta">1903 · Сборник стихов</span>
+                  </div>
+                  <p class="work-summary">Стихи о жизни рабочих и крестьян Силезии, о национальном притеснении и социальной несправедливости.</p>
+                </li>
+              </ul>
+            </article>
+
+        </div>
+      </section>
+
+      <section class="catalog-section" id="cs-interwar">
+        <div class="section-header">
+          <p class="section-kicker">Раздел IV · 1920–1937 годы</p>
+          <h2 class="section-title">Межвоенная проза и драма</h2>
+          <p class="section-desc">Золотой век чешской прозы: сатира Гашека, фантастика и философские романы Чапека, поэтическая проза Вальчуры.</p>
+        </div>
+        <div class="authors-grid">
+            <article class="author-card" id="author-hasek">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Ярослав Гашек</h3>
+                  <p class="author-role">Юморист и сатирик · <span class="tabular">1883–1923</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Журналист и писатель, участник Первой мировой войны; его главный роман остался неоконченным.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-hasek-svejk">
+                  <div class="work-row">
+                    <span class="work-code">ЧЕ-04.01</span>
+                    <a class="work-link" href="./works/hasek-svejk.html">Похождения бравого солдата Швейка во время мировой войны</a>
+                    <span class="work-meta">1921–1923 · Сатирический роман</span>
+                  </div>
+                  <p class="work-summary">Приключения простодушного солдата Швейка, вся «глупость» которого превращается в оружие против военной бюрократии.</p>
+                </li>
+              </ul>
+            </article>
+
+            <article class="author-card" id="author-capek">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Карел Чапек</h3>
+                  <p class="author-role">Прозаик, драматург, публицист · <span class="tabular">1890–1938</span></p>
+                </div>
+                <span class="author-count">3 произв.</span>
+              </header>
+              <p class="author-bio">Один из самых известных чешских писателей; соединял фантастику, философскую прозу и публицистику.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-capek-rur">
+                  <div class="work-row">
+                    <span class="work-code">ЧЕ-04.02</span>
+                    <a class="work-link" href="./works/capek-rur.html">R.U.R. («Россумские универсальные роботы»)</a>
+                    <span class="work-meta">1920 · Драма-утопия</span>
+                  </div>
+                  <p class="work-summary">Пьеса о фабрике, производящей искусственных работников, и о том, как созданные люди выходят из подчинения.</p>
+                </li>
+                <li class="work-item" id="work-capek-krakatit">
+                  <div class="work-row">
+                    <span class="work-code">ЧЕ-04.03</span>
+                    <a class="work-link" href="./works/capek-krakatit.html">Кракатит</a>
+                    <span class="work-meta">1924 · Фантастический роман</span>
+                  </div>
+                  <p class="work-summary">Роман об изобретателе сверхмощного взрывчатого вещества и о том, как оно оказывается в чужих руках.</p>
+                </li>
+                <li class="work-item" id="work-capek-valka-s-mloky">
+                  <div class="work-row">
+                    <span class="work-code">ЧЕ-04.04</span>
+                    <a class="work-link" href="./works/capek-valka-s-mloky.html">Война с саламандрами</a>
+                    <span class="work-meta">1936 · Фантастический роман-сатира</span>
+                  </div>
+                  <p class="work-summary">Сатира о разумных морских существах, которых люди сначала используют как рабочую силу, а потом оказываются зависимы от них.</p>
+                </li>
+              </ul>
+            </article>
+
+            <article class="author-card" id="author-vancura">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Владислав Ванчура</h3>
+                  <p class="author-role">Прозаик и драматург · <span class="tabular">1891–1942</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Писатель-авангардист и врач, казнённый нацистами в годы оккупации.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-vancura-marketa-lazarova">
+                  <div class="work-row">
+                    <span class="work-code">ЧЕ-04.05</span>
+                    <a class="work-link" href="./works/vancura-marketa-lazarova.html">Маркета Лазарова</a>
+                    <span class="work-meta">1931 · Роман</span>
+                  </div>
+                  <p class="work-summary">Поэтический роман о средневековой разбойничьей вражде и о любви, написанный изысканным, почти стихотворным языком.</p>
+                </li>
+              </ul>
+            </article>
+
+        </div>
+      </section>
+
+      <section class="catalog-section" id="cs-prague-german">
+        <div class="section-header">
+          <p class="section-kicker">Раздел V · 1905–1926 годы</p>
+          <h2 class="section-title">Пражская немецкоязычная литература</h2>
+          <p class="section-desc">Писатели, родившиеся и выросшие в Праге и писавшие по-немецки, в том числе Франц Кафка и Райнер Мария Рильке.</p>
+        </div>
+        <div class="authors-grid">
+            <article class="author-card" id="author-kafka">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Франц Кафка</h3>
+                  <p class="author-role">Классик европейской прозы · <span class="tabular">1883–1924</span></p>
+                </div>
+                <span class="author-count">3 произв.</span>
+              </header>
+              <p class="author-bio">Пражский писатель, при жизни опубликовавший немногое; его неоконченные романы вышли после смерти благодаря Максу Броду.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-kafka-verwandlung">
+                  <div class="work-row">
+                    <span class="work-code">ЧЕ-05.01</span>
+                    <a class="work-link" href="./works/kafka-verwandlung.html">Превращение</a>
+                    <span class="work-meta">1915 · Повесть</span>
+                  </div>
+                  <p class="work-summary">Коммивояжёр Грегор Замза однажды просыпается в облике огромного насекомого.</p>
+                </li>
+                <li class="work-item" id="work-kafka-prozess">
+                  <div class="work-row">
+                    <span class="work-code">ЧЕ-05.02</span>
+                    <a class="work-link" href="./works/kafka-prozess.html">Процесс</a>
+                    <span class="work-meta">1925 · Роман (изд. посмертно)</span>
+                  </div>
+                  <p class="work-summary">Банковский служащий Йозеф К. арестован без объяснения причин и втянут в бесконечный судебный процесс.</p>
+                </li>
+                <li class="work-item" id="work-kafka-schloss">
+                  <div class="work-row">
+                    <span class="work-code">ЧЕ-05.03</span>
+                    <a class="work-link" href="./works/kafka-schloss.html">Замок</a>
+                    <span class="work-meta">1926 · Роман (изд. посмертно, неоконченный)</span>
+                  </div>
+                  <p class="work-summary">Землемер К. пытается добиться признания у таинственных властей Замка, но остаётся чужим в деревне.</p>
+                </li>
+              </ul>
+            </article>
+
+            <article class="author-card" id="author-rilke">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Райнер Мария Рильке</h3>
+                  <p class="author-role">Поэт и прозаик · <span class="tabular">1875–1926</span></p>
+                </div>
+                <span class="author-count">2 произв.</span>
+              </header>
+              <p class="author-bio">Родился в Праге, писал по-немецки; один из центральных поэтов европейского модернизма.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-rilke-stunden-buch">
+                  <div class="work-row">
+                    <span class="work-code">ЧЕ-05.04</span>
+                    <a class="work-link" href="./works/rilke-stunden-buch.html">Часослов</a>
+                    <span class="work-meta">1905 · Сборник стихов</span>
+                  </div>
+                  <p class="work-summary">Молитвенный цикл стихов, написанный от лица монаха-иконописца.</p>
+                </li>
+                <li class="work-item" id="work-rilke-malte-laurids-brigge">
+                  <div class="work-row">
+                    <span class="work-code">ЧЕ-05.05</span>
+                    <a class="work-link" href="./works/rilke-malte-laurids-brigge.html">Записки Мальте Лауридса Бригге</a>
+                    <span class="work-meta">1910 · Роман</span>
+                  </div>
+                  <p class="work-summary">Дневниковая проза о молодом датском поэте, живущем в Париже и размышляющем о смерти, страхе и памяти.</p>
+                </li>
+              </ul>
+            </article>
+
+        </div>
+      </section>
+
+      <section class="catalog-section" id="cs-late20">
+        <div class="section-header">
+          <p class="section-kicker">Раздел VI · 1925–1989 годы</p>
+          <h2 class="section-title">Литература второй половины XX века</h2>
+          <p class="section-desc">Нобелевский лауреат Сейферт, проза Грабала и Шкворецкого, романы Кундеры и драмы Гавела — литература в условиях политических потрясений.</p>
+        </div>
+        <div class="authors-grid">
+            <article class="author-card" id="author-seifert">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Ярослав Сейферт</h3>
+                  <p class="author-role">Поэт, лауреат Нобелевской премии (1984) · <span class="tabular">1901–1986</span></p>
+                </div>
+                <span class="author-count">2 произв.</span>
+              </header>
+              <p class="author-bio">Один из самых значительных чешских поэтов XX века; был членом литературной группы «Деветсил».</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-seifert-na-vlnach-tsf">
+                  <div class="work-row">
+                    <span class="work-code">ЧЕ-06.01</span>
+                    <a class="work-link" href="./works/seifert-na-vlnach-tsf.html">На волнах TSF</a>
+                    <span class="work-meta">1925 · Сборник стихов</span>
+                  </div>
+                  <p class="work-summary">Сборник поэзии, воплощающий идеи авангардной группы «Деветсил» и дух эпохи радио и новых технологий.</p>
+                </li>
+                <li class="work-item" id="work-seifert-morovy-sloup">
+                  <div class="work-row">
+                    <span class="work-code">ЧЕ-06.02</span>
+                    <a class="work-link" href="./works/seifert-morovy-sloup.html">Чумной столп</a>
+                    <span class="work-meta">1977 · Сборник стихов</span>
+                  </div>
+                  <p class="work-summary">Поздний поэтический сборник о Праге, памяти и судьбе человека.</p>
+                </li>
+              </ul>
+            </article>
+
+            <article class="author-card" id="author-hrabal">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Богумил Грабал</h3>
+                  <p class="author-role">Прозаик · <span class="tabular">1914–1997</span></p>
+                </div>
+                <span class="author-count">3 произв.</span>
+              </header>
+              <p class="author-bio">Мастер «разговорной» прозы, соединяющей юмор, абсурд и нежное внимание к простым людям.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-hrabal-ostre-sledovane-vlaky">
+                  <div class="work-row">
+                    <span class="work-code">ЧЕ-06.03</span>
+                    <a class="work-link" href="./works/hrabal-ostre-sledovane-vlaky.html">Поезда под особым наблюдением</a>
+                    <span class="work-meta">1965 · Повесть</span>
+                  </div>
+                  <p class="work-summary">История молодого железнодорожника, наблюдающего за войной с маленькой станции.</p>
+                </li>
+                <li class="work-item" id="work-hrabal-prilis-hlucna-samota">
+                  <div class="work-row">
+                    <span class="work-code">ЧЕ-06.04</span>
+                    <a class="work-link" href="./works/hrabal-prilis-hlucna-samota.html">Слишком шумное одиночество</a>
+                    <span class="work-meta">1976 (написана) · Повесть</span>
+                  </div>
+                  <p class="work-summary">Монолог пожилого человека, который вручную прессует макулатуру и спасает попадающие к нему книги.</p>
+                </li>
+                <li class="work-item" id="work-hrabal-obsluhoval-jsem-anglickeho-krale">
+                  <div class="work-row">
+                    <span class="work-code">ЧЕ-06.05</span>
+                    <a class="work-link" href="./works/hrabal-obsluhoval-jsem-anglickeho-krale.html">Я обслуживал английского короля</a>
+                    <span class="work-meta">1971 (написан) · Роман</span>
+                  </div>
+                  <p class="work-summary">История официанта, прошедшего путь от мальчика на побегушках до владельца гостиницы.</p>
+                </li>
+              </ul>
+            </article>
+
+            <article class="author-card" id="author-skvorecky">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Йозеф Шкворецкий</h3>
+                  <p class="author-role">Прозаик, эмигрант · <span class="tabular">1924–2012</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Писатель и переводчик, покинувший Чехословакию после 1968 года; в эмиграции основал издательство «68 Publishers».</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-skvorecky-zbabelci">
+                  <div class="work-row">
+                    <span class="work-code">ЧЕ-06.06</span>
+                    <a class="work-link" href="./works/skvorecky-zbabelci.html">Трусы</a>
+                    <span class="work-meta">1958 (написан 1948–1949) · Роман</span>
+                  </div>
+                  <p class="work-summary">Роман о нескольких днях весны 1945 года в чешском провинциальном городке, показанных глазами молодого джазового музыканта.</p>
+                </li>
+              </ul>
+            </article>
+
+            <article class="author-card" id="author-kundera">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Милан Кундера</h3>
+                  <p class="author-role">Прозаик и эссеист · <span class="tabular">1929–2023</span></p>
+                </div>
+                <span class="author-count">2 произв.</span>
+              </header>
+              <p class="author-bio">Родился в Брно; с 1975 года жил во Франции, позднее писал по-французски.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-kundera-zert">
+                  <div class="work-row">
+                    <span class="work-code">ЧЕ-06.07</span>
+                    <a class="work-link" href="./works/kundera-zert.html">Шутка</a>
+                    <span class="work-meta">1967 · Роман</span>
+                  </div>
+                  <p class="work-summary">Роман о человеке, чья мимолётная шутка в письме разрушает его судьбу.</p>
+                </li>
+                <li class="work-item" id="work-kundera-nesnesitelna-lehkost-byti">
+                  <div class="work-row">
+                    <span class="work-code">ЧЕ-06.08</span>
+                    <a class="work-link" href="./works/kundera-nesnesitelna-lehkost-byti.html">Невыносимая лёгкость бытия</a>
+                    <span class="work-meta">1984 · Роман</span>
+                  </div>
+                  <p class="work-summary">Роман о любви, свободе и ответственности на фоне событий 1968 года в Чехословакии.</p>
+                </li>
+              </ul>
+            </article>
+
+            <article class="author-card" id="author-havel">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Вацлав Гавел</h3>
+                  <p class="author-role">Драматург, диссидент, президент · <span class="tabular">1936–2011</span></p>
+                </div>
+                <span class="author-count">2 произв.</span>
+              </header>
+              <p class="author-bio">Драматург абсурда, один из лидеров «Хартии-77», позднее президент Чехословакии и Чехии.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-havel-zahradni-slavnost">
+                  <div class="work-row">
+                    <span class="work-code">ЧЕ-06.09</span>
+                    <a class="work-link" href="./works/havel-zahradni-slavnost.html">Садовый праздник</a>
+                    <span class="work-meta">1963 · Пьеса</span>
+                  </div>
+                  <p class="work-summary">Сатирическая пьеса о языке бюрократии, превращающем человека в набор формул.</p>
+                </li>
+                <li class="work-item" id="work-havel-largo-desolato">
+                  <div class="work-row">
+                    <span class="work-code">ЧЕ-06.10</span>
+                    <a class="work-link" href="./works/havel-largo-desolato.html">Largo desolato</a>
+                    <span class="work-meta">1984 · Пьеса</span>
+                  </div>
+                  <p class="work-summary">Драма о диссиденте, к которому постоянно приходят друзья и тайные агенты и которого ломает это давление.</p>
+                </li>
+              </ul>
+            </article>
+
+        </div>
+      </section>
+  </main>
+
+  <footer class="container site-footer">
+    <span>Untold Archive — Собрание чешской литературы</span>
+    <span>© <a href="https://untoldarchive.com/ru/" class="work-link">UntoldArchive.com</a></span>
+  </footer>
+</body>
+</html>
